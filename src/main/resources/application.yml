@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: sre-task-app
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sre_task
+    username: postgres
+    password: 1
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: db/changelog/db.changelog-master.yaml
