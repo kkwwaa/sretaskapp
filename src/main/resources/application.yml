@@ -1,15 +1,22 @@
 spring:
+  config:
+    import: optional:file:./.env[.properties]
   application:
-    name: sre-task-app
+    name: ${SPRING_APPLICATION_NAME}
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/sre_task
-    username: postgres
-    password: 1
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
 
   liquibase:
-    change-log: db/changelog/db.changelog-master.yaml
+    change-log: ${SPRING_LIQUIBASE_CHANGE_LOG}
+
+server:
+  port: ${PORT}
+
+  shutdown: graceful
