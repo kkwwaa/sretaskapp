@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SRE Task App</title>
+
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <div>
+            <h1>SRE Task App</h1>
+            <p>Simple task management application</p>
+        </div>
+
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ======================== -->
+    <!-- CATEGORIES -->
+    <!-- ======================== -->
+
+    <section class="card">
+
+        <div class="section-header">
+            <div>
+                <h2>Categories</h2>
+                <p>Create and manage task categories</p>
+            </div>
+        </div>
+
+        <form id="category-form" class="form-row">
+
+            <input
+                    id="category-name"
+                    type="text"
+                    placeholder="Category name"
+                    required
+            >
+
+            <button
+                    id="category-submit-button"
+                    type="submit"
+                    class="button button-primary"
+            >
+                Add category
+            </button>
+
+            <button
+                    id="category-cancel-button"
+                    type="button"
+                    class="button button-secondary hidden"
+            >
+                Cancel
+            </button>
+
+        </form>
+
+        <div id="categories" class="list"></div>
+
+    </section>
+
+
+    <!-- ======================== -->
+    <!-- TASK FORM -->
+    <!-- ======================== -->
+
+    <section class="card">
+
+        <div class="section-header">
+            <div>
+                <h2 id="task-form-title">Create task</h2>
+                <p>Add a new task or edit an existing one</p>
+            </div>
+        </div>
+
+        <form id="task-form" class="task-form">
+
+            <div class="form-group">
+                <label for="task-title">
+                    Title
+                </label>
+
+                <input
+                        id="task-title"
+                        type="text"
+                        placeholder="For example: Finish SRE homework"
+                        required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="task-description">
+                    Description
+                </label>
+
+                <textarea
+                        id="task-description"
+                        rows="3"
+                        placeholder="Optional description"
+                ></textarea>
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="task-category">
+                        Category
+                    </label>
+
+                    <select id="task-category"></select>
+                </div>
+
+
+                <div class="form-group checkbox-group">
+
+                    <label class="checkbox-label">
+                        <input
+                                id="task-completed"
+                                type="checkbox"
+                        >
+
+                        <span>Completed</span>
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                        id="task-submit-button"
+                        type="submit"
+                        class="button button-primary"
+                >
+                    Add task
+                </button>
+
+                <button
+                        id="task-cancel-button"
+                        type="button"
+                        class="button button-secondary hidden"
+                >
+                    Cancel editing
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ======================== -->
+    <!-- TASK LIST -->
+    <!-- ======================== -->
+
+    <section class="card">
+
+        <div class="section-header">
+            <div>
+                <h2>Tasks</h2>
+                <p>Your current tasks</p>
+            </div>
+
+            <span id="task-count" class="counter">
+                0 tasks
+            </span>
+        </div>
+
+        <div id="tasks" class="task-list"></div>
+
+    </section>
+
+</main>
+
+
+<!-- ======================== -->
+<!-- TOAST -->
+<!-- ======================== -->
+
+<div id="toast" class="toast"></div>
+
+
+<script src="/app.js"></script>
+
+</body>
+</html>
