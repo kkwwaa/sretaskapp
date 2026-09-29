@@ -39,7 +39,10 @@ Backend содержит `controller`, `service` и `repository` слои.
 │       Browser        │
 │   HTML / CSS / JS    │
 └──────────┬───────────┘
-           │ HTTP / REST
+           │ HTTP / REST / Basic Auth
+           ▼
+    Spring Security
+           │
            ▼
 ┌──────────────────────┐
 │     Spring Boot      │
@@ -58,6 +61,36 @@ Backend содержит `controller`, `service` и `repository` слои.
 ```
 
 # 4. Запуск
+
+Предварительно необходимо создать файл `.env` в корневом каталоге. Пример:
+````
+SPRING_APPLICATION_NAME=-NAME-
+
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/-NAME-
+SPRING_DATASOURCE_USERNAME=-NAME-
+SPRING_DATASOURCE_PASSWORD=your_password
+
+SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+SPRING_LIQUIBASE_CHANGE_LOG=classpath:db/changelog/db.changelog-master.yaml
+
+PORT=8080
+
+APP_USERNAME=user
+APP_PASSWORD=your_password
+
+POSTGRES_DB=-NAME-
+POSTGRES_USER=-NAME-
+POSTGRES_PASSWORD=your_password
+
+APP_PORT=8080
+````
+
+В `application.yml` есть путь к `.env`, при необходимости можно отредактировать:
+````
+spring:
+  config:
+    import: optional:file:./.env[.properties]
+````
 
 ## Локальный запуск
 

@@ -20,3 +20,8 @@ server:
   port: ${PORT}
 
   shutdown: graceful
+
+app:
+  security:
+    username: ${APP_USERNAME}
+    password: ${APP_PASSWORD}
