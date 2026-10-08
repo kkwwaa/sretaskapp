@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-task-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sre-task-app
+  template:
+    metadata:
+      labels:
+        app: sre-task-app
+    spec:
+      containers:
+        - name: app
+          image: sre-task-app:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: DB_PASSWORD
+            - name: APP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: APP_USERNAME
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: APP_PASSWORD
