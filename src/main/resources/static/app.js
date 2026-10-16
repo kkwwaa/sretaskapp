@@ -370,11 +370,7 @@ async function deleteCategory(id) {
         await loadTasks();
 
     } catch (error) {
-
-        showToast(
-            "Cannot delete category. Delete its tasks first.",
-            true
-        );
+        showToast(error.message, true);
     }
 }
 

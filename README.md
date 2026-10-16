@@ -129,6 +129,24 @@ Swager доступен по адресу: `http://localhost:8080/swagger-ui`
 
 ### Kubernetes / minikube
 
+Включим minikube:
+
+```bash
+minikube start --driver=docker
+```
+
+Должны увидеть:
+```
+ Готово! kubectl настроен для использования кластера "minikube" и "default" пространства имён по умолчанию
+```
+
+Можно проверить еще статус minikube:
+```bash
+minikube status
+```
+
+Все должно быть Running. kubectl доступен.
+
 Kubernetes manifests находятся в каталоге:
 
 ```bash
@@ -182,6 +200,14 @@ kubectl get pods
 minikube service sre-task-app --url
 ```
 
+Поднять VictoriaLogs:
+
+```bash
+kubectl port-forward svc/victoria-logs 9428:9428
+```
+
+UI VictoriaLogs по url: http://localhost:9428/select/vmui/
+
 Масштабирование backend
 
 ```bash
@@ -190,7 +216,20 @@ kubectl scale deployment sre-task-app --replicas=3
 
 После масштабирования `Service` распределяет запросы между несколькими Spring Boot Pod.
 
+# 5. Обновление
 
-# 5. Ограничения
+Поменять версию образа в k8s/configmap и k8s/app-deployment
+
+```bash
+.\gradlew.bat bootJar
+docker build -t sre-task-app:1.X .
+minikube image load sre-task-app:1.X
+kubectl set image deployment/sre-task-app app=sre-task-app:1.X
+kubectl rollout status deployment/sre-task-app
+```
+
+Запуск виктории логс и приложения.
+
+# 6. Ограничения
 
 Приложение является учебным.

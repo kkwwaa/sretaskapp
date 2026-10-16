@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victoria-logs
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: victoria-logs
+
+  template:
+    metadata:
+      labels:
+        app: victoria-logs
+
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsNonRoot: true
+        fsGroup: 2000
+
+      containers:
+        - name: victoria-logs
+          image: victoriametrics/victoria-logs:v1.53.0
+
+          args:
+            - "-storageDataPath=/victoria-logs-data"
+            - "-retentionPeriod=7d"
+            - "-memory.allowedBytes=128MiB"
+
+          ports:
+            - containerPort: 9428
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9428
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          volumeMounts:
+            - name: storage
+              mountPath: /victoria-logs-data
+
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: victoria-logs-pvc
