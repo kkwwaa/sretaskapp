@@ -25,3 +25,12 @@ app:
   security:
     username: ${APP_USERNAME}
     password: ${APP_PASSWORD}
+
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

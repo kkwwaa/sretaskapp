@@ -1,5 +1,8 @@
 package com.basova.sretaskapp.task.controller
 
+import com.basova.sretaskapp.common.metrics.BusinessMetrics
+import com.basova.sretaskapp.common.metrics.MetricEntity
+import com.basova.sretaskapp.common.metrics.MetricOperation
 import com.basova.sretaskapp.task.dto.CreateTaskRequest
 import com.basova.sretaskapp.task.dto.TaskResponse
 import com.basova.sretaskapp.task.dto.UpdateTaskRequest
@@ -10,7 +13,8 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/api/tasks")
 class TaskController(
-    private val taskService: TaskService
+    private val taskService: TaskService,
+    private val businessMetrics: BusinessMetrics
 ) {
 
     @PostMapping
@@ -18,19 +22,19 @@ class TaskController(
     fun create(
         @RequestBody request: CreateTaskRequest
     ): TaskResponse {
-        return taskService.create(request)
+        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.CREATE) { taskService.create(request) }
     }
 
     @GetMapping("/{id}")
     fun findById(
         @PathVariable id: Long
     ): TaskResponse {
-        return taskService.findById(id)
+        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.GET) { taskService.findById(id) }
     }
 
     @GetMapping
     fun findAll(): List<TaskResponse> {
-        return taskService.findAll()
+        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.LIST) { taskService.findAll() }
     }
 
     @PutMapping("/{id}")
@@ -38,7 +42,7 @@ class TaskController(
         @PathVariable id: Long,
         @RequestBody request: UpdateTaskRequest
     ): TaskResponse {
-        return taskService.update(id, request)
+        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.UPDATE) { taskService.update(id, request) }
     }
 
     @DeleteMapping("/{id}")
@@ -46,6 +50,6 @@ class TaskController(
     fun delete(
         @PathVariable id: Long
     ) {
-        taskService.delete(id)
+        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.DELETE) { taskService.delete(id) }
     }
 }

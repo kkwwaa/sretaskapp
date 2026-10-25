@@ -9,6 +9,7 @@ data:
   SPRING_JPA_HIBERNATE_DDL_AUTO: validate
   SPRING_LIQUIBASE_CHANGE_LOG: classpath:db/changelog/db.changelog-master.yaml
   PORT: "8080"
+  MANAGEMENT_PORT: "8081"
   SPRING_APPLICATION_JSON: >-
     {
       "logging": {
@@ -23,7 +24,7 @@ data:
             },
             "add": {
               "service.name": "sre-task-app",
-              "service.version": "1.3",
+              "service.version": "1.4",
               "deployment.environment.name": "minikube"
             }
           }

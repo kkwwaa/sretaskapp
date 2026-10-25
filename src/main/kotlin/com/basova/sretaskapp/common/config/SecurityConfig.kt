@@ -35,7 +35,9 @@ class SecurityConfig(
                 it
                     .requestMatchers(
                         "/swagger-ui/**",
-                        "/v3/api-docs/**"
+                        "/v3/api-docs/**",
+                        "/actuator/prometheus",
+                        "/actuator/health"
                     ).permitAll()
                     .anyRequest().authenticated()
             }

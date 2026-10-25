@@ -6,11 +6,15 @@ import com.basova.sretaskapp.category.dto.UpdateCategoryRequest
 import com.basova.sretaskapp.category.service.CategoryService
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
+import com.basova.sretaskapp.common.metrics.BusinessMetrics
+import com.basova.sretaskapp.common.metrics.MetricEntity
+import com.basova.sretaskapp.common.metrics.MetricOperation
 
 @RestController
 @RequestMapping("/api/categories")
 class CategoryController(
-    private val categoryService: CategoryService
+    private val categoryService: CategoryService,
+    private val businessMetrics: BusinessMetrics
 ) {
 
     @PostMapping
@@ -18,19 +22,19 @@ class CategoryController(
     fun create(
         @RequestBody request: CreateCategoryRequest
     ): CategoryResponse {
-        return categoryService.create(request)
+        return businessMetrics.measure(MetricEntity.CATEGORY,MetricOperation.CREATE) { categoryService.create(request) }
     }
 
     @GetMapping("/{id}")
     fun findById(
         @PathVariable id: Long
     ): CategoryResponse {
-        return categoryService.findById(id)
+        return businessMetrics.measure(MetricEntity.CATEGORY,MetricOperation.GET) { categoryService.findById(id) }
     }
 
     @GetMapping
     fun findAll(): List<CategoryResponse> {
-        return categoryService.findAll()
+        return businessMetrics.measure(MetricEntity.CATEGORY,MetricOperation.LIST) { categoryService.findAll() }
     }
 
     @PutMapping("/{id}")
@@ -38,7 +42,7 @@ class CategoryController(
         @PathVariable id: Long,
         @RequestBody request: UpdateCategoryRequest
     ): CategoryResponse {
-        return categoryService.update(id, request)
+        return businessMetrics.measure(MetricEntity.CATEGORY,MetricOperation.UPDATE) { categoryService.update(id, request) }
     }
 
     @DeleteMapping("/{id}")
@@ -46,6 +50,6 @@ class CategoryController(
     fun delete(
         @PathVariable id: Long
     ) {
-        categoryService.delete(id)
+        return businessMetrics.measure(MetricEntity.CATEGORY,MetricOperation.DELETE) { categoryService.delete(id) }
     }
 }

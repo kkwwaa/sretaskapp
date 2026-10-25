@@ -1,3 +1,4 @@
+#todo: порты прокидывать бы все через конфигурацию, а то тут они разбросаны. Другие файлы тоже глянуть, чтоыб везде так сделать
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -11,13 +12,20 @@ spec:
     metadata:
       labels:
         app: sre-task-app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: "/actuator/prometheus"
     spec:
       containers:
         - name: app
-          image: sre-task-app:1.3
+          image: sre-task-app:1.4
           imagePullPolicy: Never
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 8081
           envFrom:
             - configMapRef:
                 name: app-config
