@@ -65,3 +65,25 @@ server:
             - source_labels:
                 - __meta_kubernetes_pod_label_app
               target_label: app
+    extraScrapeConfigs:
+      - job_name: sre-tasks-probe
+        scrape_interval: 15s
+        scrape_timeout: 10s
+        metrics_path: /probe
+
+        params:
+          module: [ tasks_read ]
+
+        static_configs:
+          - targets:
+              - http://sre-task-app.default.svc.cluster.local:8080/api/tasks
+
+        relabel_configs:
+          - source_labels: [ __address__ ]
+            target_label: __param_target
+
+          - source_labels: [ __param_target ]
+            target_label: instance
+
+          - target_label: __address__
+            replacement: blackbox-exporter.default.svc.cluster.local:9115

@@ -24,7 +24,7 @@ data:
             },
             "add": {
               "service.name": "sre-task-app",
-              "service.version": "1.4",
+              "service.version": "1.5",
               "deployment.environment.name": "minikube"
             }
           }

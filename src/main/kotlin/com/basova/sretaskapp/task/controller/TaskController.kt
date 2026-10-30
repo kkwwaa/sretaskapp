@@ -10,11 +10,17 @@ import com.basova.sretaskapp.task.service.TaskService
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.web.bind.annotation.RequestHeader
+
 @RestController
 @RequestMapping("/api/tasks")
 class TaskController(
     private val taskService: TaskService,
-    private val businessMetrics: BusinessMetrics
+    private val businessMetrics: BusinessMetrics,
+
+    @Value($$"${sre.demo.enabled:false}")
+    private val demoEnabled: Boolean
 ) {
 
     @PostMapping
@@ -33,8 +39,23 @@ class TaskController(
     }
 
     @GetMapping
-    fun findAll(): List<TaskResponse> {
-        return businessMetrics.measure(MetricEntity.TASK,MetricOperation.LIST) { taskService.findAll() }
+    fun findAll(
+        @RequestHeader("X-SRE-Demo", required = false)
+        demo: String?
+    ): List<TaskResponse> {
+        return businessMetrics.measure(
+            MetricEntity.TASK,
+            MetricOperation.LIST
+        ) {
+            if (demoEnabled) {
+                when (demo) {
+                    "error" -> throw IllegalStateException("Simulated SRE error")
+                    "slow" -> Thread.sleep(1000)
+                }
+            }
+
+            taskService.findAll()
+        }
     }
 
     @PutMapping("/{id}")
