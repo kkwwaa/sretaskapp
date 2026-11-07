@@ -1,0 +1,114 @@
+server:
+  datasource:
+    url: "http://vm-single-victoria-metrics-single-server.monitoring.svc.cluster.local:8428"
+
+  notifier:
+    alertmanager:
+      url: "http://sre-alerting-victoria-metrics-alert-alertmanager.monitoring.svc.cluster.local:9093"
+
+  config:
+    alerts:
+      groups:
+        - name: sre-task-app
+          interval: 15s
+          rules:
+
+            # 1. Пользовательский сценарий недоступен
+            - alert: ApplicationUnavailable
+              expr: 'probe_success{job="sre-tasks-probe"} == 0'
+              for: 1m
+              labels:
+                severity: critical
+              annotations:
+                summary: "SRE Task App unavailable"
+                description: "GET /api/tasks is failing"
+
+            # 2. Слишком много внутренних ошибок
+            - alert: HighBusinessErrorRate
+              expr: |
+                ( sum(increase(sre_business_operations_total{outcome="error"}[5m]))
+                  / clamp_min(sum(increase(sre_business_operations_total[5m])), 1)
+                  > 0.05)
+                and
+                (sum(increase(sre_business_operations_total[5m])) >= 10)
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "High business error rate"
+                description: "More than 5% operations fail"
+
+            # 3. Высокое использование JVM Heap
+            - alert: HighJvmHeapUsage
+              expr: |
+                (
+                  sum by (instance) (jvm_memory_used_bytes{area="heap"})
+                  /
+                  sum by (instance) (jvm_memory_max_bytes{area="heap"})
+                ) > 0.85
+              for: 3m
+              labels:
+                severity: warning
+              annotations:
+                summary: "High JVM heap usage"
+                description: "JVM heap usage exceeds 85%"
+
+            # 4. Ожидание соединений PostgreSQL
+            - alert: HikariConnectionWaiting
+              expr: 'hikaricp_connections_pending > 0'
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "HikariCP connections pending"
+                description: "Requests are waiting for database connections"
+
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+alertmanager:
+  enabled: true
+
+  replicaCount: 1
+
+  extraVolumes:
+    - name: telegram-credentials
+      secret:
+        secretName: telegram-secret
+
+  extraVolumeMounts:
+    - name: telegram-credentials
+      mountPath: /etc/telegram
+      readOnly: true
+
+  config:
+    global:
+      resolve_timeout: 5m
+
+    route:
+      receiver: telegram
+      group_by:
+        - alertname
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+
+    receivers:
+      - name: telegram
+        telegram_configs:
+          - bot_token_file: /etc/telegram/bot_token
+            chat_id_file: /etc/telegram/chat_id
+            send_resolved: true
+
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi

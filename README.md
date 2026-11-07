@@ -6,7 +6,7 @@
 
 Пользователь может создавать категории и задачи, просматривать их, редактировать и удалять.
 
-### Основные сущности
+### 1.1. Основные сущности
 
 | Сущность | Назначение |
 |---|---|
@@ -53,7 +53,7 @@ Spring Boot × 3
 PostgreSQL + PVC
 ```
 
-### Мониторинг
+### 3.1. Мониторинг
 
 Дополнительно реализованы две системы мониторинга.
 
@@ -93,6 +93,79 @@ PostgreSQL          │
 VictoriaLogs и VictoriaMetrics работают в том же minikube-кластере, что и приложение.
 
 ---
+### 3.2. Доступ к интерфейсам
+
+Port-forward запускается в отдельном окне PowerShell и работает, пока выполняется команда.
+
+**Приложение**
+
+```powershell
+minikube service sre-task-app --url
+```
+
+**VictoriaMetrics**
+
+```powershell
+kubectl port-forward -n monitoring svc/vm-single-victoria-metrics-single-server 8428:8428
+```
+
+- [VMUI](http://localhost:8428/vmui/)
+- [Scrape targets](http://localhost:8428/targets)
+
+**Blackbox Exporter**
+
+```powershell
+kubectl port-forward svc/blackbox-exporter 19115:9115
+```
+
+- [Blackbox Exporter](http://localhost:19115/)
+
+**vmalert**
+
+```powershell
+kubectl port-forward -n monitoring svc/sre-alerting-victoria-metrics-alert-server 18880:8880
+```
+
+- [vmalert: правила и состояния](http://localhost:18880/vmalert/groups)
+- [vmalert: API правил](http://localhost:18880/api/v1/rules)
+- [vmalert: уведомители](http://localhost:18880/vmalert/notifiers)
+
+**Alertmanager**
+
+```powershell
+kubectl port-forward -n monitoring svc/sre-alerting-victoria-metrics-alert-alertmanager 19093:9093
+```
+
+- [Alertmanager](http://localhost:19093/)
+
+
+### 3.3. Алерты
+
+Правила находятся в `k8s/alerting/values.yaml`.
+
+| Алерт | Условие |
+|---|---|
+| `ApplicationUnavailable` | `probe_success == 0` в течение 1 минуты |
+| `HighBusinessErrorRate` | Более 5% внутренних ошибок, минимум 10 операций за 5 минут |
+| `HighJvmHeapUsage` | Более 85% максимального JVM heap в течение 3 минут |
+| `HikariConnectionWaiting` | Есть ожидающие соединения HikariCP более 1 минуты |
+
+Обновление правил:
+
+```powershell
+helm upgrade sre-alerting vm/victoria-metrics-alert `
+  -n monitoring `
+  -f k8s/alerting/values.yaml
+```
+
+Если новые правила не загрузились:
+
+```powershell
+kubectl rollout restart deployment/sre-alerting-victoria-metrics-alert-server -n monitoring
+kubectl rollout status deployment/sre-alerting-victoria-metrics-alert-server -n monitoring
+```
+
+---
 
 ## 4. Запуск
 
@@ -130,6 +203,27 @@ APP_PORT=8080
 spring:
   config:
     import: optional:file:./.env[.properties]
+```
+
+Для алертинга так же необходимо добавить k8s/alerting/telegram-secret.local.yaml:
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: telegram-secret
+  namespace: monitoring
+type: Opaque
+stringData:
+  bot_token: "YOUR_TOKEN"
+  chat_id: "YOUR_CHAT_ID"
+```
+
+```powershell
+kubectl apply -f k8s/alerting/telegram-secret.local.yaml
+
+helm upgrade --install sre-alerting vm/victoria-metrics-alert `
+  -n monitoring `
+  -f k8s/alerting/values.yaml
 ```
 
 Для Kubernetes используются отдельные ConfigMap и Secret, а не локальный `.env`.
@@ -371,6 +465,8 @@ kubectl logs deployment/sre-task-app --tail=20
 - `outcome` — `success`, `conflict`, `not_found`, `error`.
 
 
+### 5.4. Метрики PostgreSQL
+
 Для PostgreSQL используется `postgres-exporter`, который предоставляет `/metrics` на порту `9187`.
 
 ## 6. Обновление проекта
@@ -458,6 +554,6 @@ kubectl get pods,svc,pvc -n monitoring
 
 При обычном обновлении приложения переустанавливать VictoriaMetrics и VictoriaLogs не требуется.
 
-## 8. Ограничения
+## 7. Ограничения
 
 Приложение является учебным и развёртывается в локальном minikube-кластере.
