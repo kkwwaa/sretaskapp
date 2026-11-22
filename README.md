@@ -108,9 +108,32 @@ minikube service sre-task-app --url
 ```powershell
 kubectl port-forward -n monitoring svc/vm-single-victoria-metrics-single-server 8428:8428
 ```
-
 - [VMUI](http://localhost:8428/vmui/)
 - [Scrape targets](http://localhost:8428/targets)
+
+**VictoriaLogs**
+
+```powershell
+kubectl port-forward svc/victoria-logs 9428:9428
+```
+[UI](http://localhost:9428/select/vmui)
+
+**Grafana**
+
+```powershell
+kubectl port-forward -n monitoring svc/grafana 3000:80
+```
+
+- [Grafana](http://localhost:3000)
+- Логин: `admin`
+- Пароль хранится в Kubernetes Secret `grafana`.
+
+Получить пароль в PowerShell:
+
+```powershell
+$encoded = kubectl get secret grafana -n monitoring -o jsonpath="{.data.admin-password}"
+[System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded))
+```
 
 **Blackbox Exporter**
 
@@ -408,6 +431,64 @@ http://localhost:8428/vmui
 http://localhost:8428/targets
 
 Сбор выполняется автоматически каждые 15 секунд.
+
+### 4.7. Запуск Grafana
+
+Grafana развёртывается через Helm в namespace `monitoring`. Используется для визуализации метрик приложения, PostgreSQL и пользовательского пробера.
+
+Конфигурация хранится в `k8s/grafana/values.yaml`. Данные Grafana сохраняются в PVC.
+
+**1. Подключение Helm-репозитория**
+
+```powershell
+helm repo add grafana-community https://grafana-community.github.io/helm-charts
+helm repo update
+```
+
+**2. Установка Grafana**
+
+```powershell
+helm upgrade --install grafana grafana-community/grafana `
+  -n monitoring `
+  -f k8s/grafana/values.yaml
+```
+
+**3. Проверка**
+
+```powershell
+helm list -n monitoring
+kubectl get pods,svc,pvc -n monitoring
+```
+
+Ожидается работающий Pod Grafana и PVC со статусом `Bound`.
+
+**4. Подключение к Grafana**
+
+```powershell
+kubectl port-forward -n monitoring svc/grafana 3000:80
+```
+
+Веб-интерфейс доступен по адресу http://localhost:3000.
+
+Логин — `admin`, пароль получается из Kubernetes Secret `grafana`.
+
+**5. Источник данных**
+
+В Grafana настроен источник данных `VictoriaMetrics` типа `Prometheus`.
+
+Адрес внутри Kubernetes:
+
+```text
+http://vm-single-victoria-metrics-single-server.monitoring.svc.cluster.local:8428
+```
+
+Источник данных позволяет выполнять PromQL-запросы к метрикам, собранным VictoriaMetrics.
+
+**6. Дашборды**
+
+Создан дашборд **SRE Task App - Overview**
+
+![Grafana - Overview SRE Task App](imgs/00-dashboard-full.png)
 
 ---
 

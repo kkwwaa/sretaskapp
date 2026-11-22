@@ -37,7 +37,9 @@ class SecurityConfig(
                         "/swagger-ui/**",
                         "/v3/api-docs/**",
                         "/actuator/prometheus",
-                        "/actuator/health"
+                        "/actuator/health",
+                        "/livez",
+                        "/readyz",
                     ).permitAll()
                     .anyRequest().authenticated()
             }
